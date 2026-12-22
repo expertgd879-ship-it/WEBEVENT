@@ -1,0 +1,31 @@
+# Hệ điều hành (Windows / macOS / Linux)
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+.DS_Store
+._*
+
+# Trình soạn thảo / IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+
+# Biến môi trường & thông tin nhạy cảm cục bộ
+.env
+.env.*
+*.local
+secrets.*
+
+# Log & file tạm
+*.log
+*.tmp
+*.bak
+npm-debug.log*
+
+# Thư mục cài đặt / build / deploy cục bộ (phòng khi phát sinh sau này)
+node_modules/
+.vercel/
+dist/

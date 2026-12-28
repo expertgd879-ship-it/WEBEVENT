@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" fill="none">
+  <!-- Khung ấn tròn mảnh truyền thống -->
+  <g stroke="#f0ca6d" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="210" cy="210" r="186" stroke-width="1.6" stroke-opacity="0.55" />
+    <circle cx="210" cy="210" r="172" stroke-width="1.1" stroke-dasharray="5 7" stroke-opacity="0.45" />
+
+    <!-- Họa tiết hoa mai góc trên phải -->
+    <g transform="translate(300 72)" fill="#f0ca6d" fill-opacity="0.32" stroke="none">
+      <circle cx="20" cy="6" r="6" />
+      <circle cx="33" cy="15" r="6" />
+      <circle cx="28" cy="30" r="6" />
+      <circle cx="12" cy="30" r="6" />
+      <circle cx="7" cy="15" r="6" />
+      <circle cx="20" cy="19" r="3.5" fill="#fff2cc" fill-opacity="0.7" />
+    </g>
+    <g transform="translate(88 292) scale(0.8)" fill="#f0ca6d" fill-opacity="0.28" stroke="none">
+      <circle cx="20" cy="6" r="6" />
+      <circle cx="33" cy="15" r="6" />
+      <circle cx="28" cy="30" r="6" />
+      <circle cx="12" cy="30" r="6" />
+      <circle cx="7" cy="15" r="6" />
+      <circle cx="20" cy="19" r="3.5" fill="#fff2cc" fill-opacity="0.7" />
+    </g>
+
+    <!-- Dáng con giáp Sửu (trâu Việt Nam) nét vẽ tối giản Đông Hồ -->
+    <g stroke-width="3.2" stroke-opacity="0.92">
+      <!-- Sừng cong đặc trưng của trâu -->
+      <path d="M128 158 C108 130, 108 98, 134 86 C126 106, 130 130, 148 152" />
+      <path d="M168 154 C180 120, 198 102, 224 102 C202 118, 190 136, 184 158" />
+
+      <!-- Tai & đầu trâu -->
+      <path d="M114 176 C96 174, 92 188, 108 194" stroke-width="2.6" />
+      <path d="M128 158 C142 150, 162 150, 178 158 C184 166, 184 180, 174 190 C162 204, 144 224, 128 232 C114 238, 96 232, 92 218 C88 206, 102 192, 114 178 Z" fill="#f0ca6d" fill-opacity="0.14" />
+
+      <!-- Mắt & mũi hiền hòa -->
+      <path d="M132 182 Q139 178 146 182" stroke-width="2.2" />
+      <circle cx="106" cy="218" r="2.2" fill="#f0ca6d" stroke="none" />
+      <circle cx="118" cy="216" r="2.2" fill="#f0ca6d" stroke="none" />
+
+      <!-- Thân trâu vững chãi -->
+      <path d="M174 172 C202 154, 240 150, 274 166 C300 178, 322 196, 328 228 C332 252, 316 268, 294 270 L282 270" />
+      <path d="M142 224 C150 246, 166 262, 196 268 L264 268" />
+
+      <!-- Gờ cổ & bả vai gợi nét khắc gỗ -->
+      <path d="M180 186 C194 202, 200 226, 192 250" stroke-width="1.8" stroke-opacity="0.58" />
+      <path d="M222 174 C242 186, 260 198, 272 220" stroke-width="1.6" stroke-opacity="0.45" />
+
+      <!-- Chân trước & chân sau -->
+      <path d="M172 258 L166 306 L182 306 L190 268" />
+      <path d="M204 268 L206 306 L220 306 L222 268" stroke-opacity="0.72" />
+      <path d="M266 268 L260 306 L276 306 L286 268" />
+      <path d="M294 270 L298 306 L312 306 L314 258" stroke-opacity="0.75" />
+
+      <!-- Đuôi trâu mềm mại -->
+      <path d="M326 218 C344 234, 344 262, 336 286" stroke-width="2.4" />
+      <path d="M336 286 C332 294, 338 302, 342 306" stroke-width="3" />
+    </g>
+
+    <!-- Dải vân mây cổ nâng đỡ phía dưới -->
+    <g stroke-width="2" stroke-opacity="0.62">
+      <path d="M110 318 C134 306, 158 310, 178 320 C206 308, 240 308, 266 320 C288 308, 314 310, 334 322" />
+      <path d="M138 334 C166 326, 200 330, 224 338 C252 328, 280 328, 306 336" stroke-opacity="0.45" />
+    </g>
+  </g>
+</svg>

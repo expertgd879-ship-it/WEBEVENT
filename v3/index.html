@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>F-LensCamp · Hội Xuân</title>
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+</head>
+<body>
+  <!-- Họa tiết con giáp Sửu (trâu vàng) trang trí nhẹ trên nền đỏ Tết -->
+  <img src="assets/suu-tet.svg" alt="" class="tet-bg-ornament tet-bg-ornament-left" aria-hidden="true" />
+  <img src="assets/suu-tet.svg" alt="" class="tet-bg-ornament tet-bg-ornament-right" aria-hidden="true" />
+
+  <!-- Thanh điều hướng mảnh, tinh gọn: Logo -> Hạng mục sát logo -> Đăng nhập -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-left">
+        <a href="index.html" class="brand" aria-label="Trang chủ F-LensCamp">
+          <span class="brand-seal" aria-hidden="true">
+            <!-- Ấn triện tròn nhỏ gợi nét ống kính & dấu son truyền thống -->
+            <svg viewBox="0 0 32 32" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="16" cy="16" r="11" />
+              <circle cx="16" cy="16" r="4.5" />
+              <line x1="16" y1="5" x2="16" y2="11.5" />
+              <line x1="25.5" y1="21.5" x2="19.9" y2="18.3" />
+              <line x1="6.5" y1="21.5" x2="12.1" y2="18.3" />
+            </svg>
+          </span>
+          <span class="brand-text">
+            <strong id="v3-event-name">F-LensCamp</strong>
+            <small id="v3-sub-title">Hội Xuân · Triển lãm &amp; Bình chọn</small>
+          </span>
+        </a>
+
+        <!-- Hạng mục nằm ngang ngay sát logo (tự cuộn gọn trên mobile, không tràn mép) -->
+        <nav class="cat-nav" id="v3-category-nav" aria-label="Hạng mục tác phẩm">
+          <!-- Render động bởi js/ui.js -->
+        </nav>
+      </div>
+
+      <div class="header-actions" id="v3-header-user-area">
+        <!-- Render động bởi js/ui.js -->
+      </div>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container page-stack">
+      <!-- Banner bo tròn nằm gọn bên trong khung (học bố cục OmniCast, giữ hồn mộc mạc Việt) -->
+      <section class="hero-card" aria-label="Giới thiệu chương trình">
+        <div class="hero-frame" aria-hidden="true"></div>
+
+        <!-- Họa tiết hoa mai & đường nét giấy dó góc phải -->
+        <svg class="hero-motif" viewBox="0 0 180 180" aria-hidden="true">
+          <g fill="none" stroke="#f0c869" stroke-opacity="0.22" stroke-width="1.2">
+            <circle cx="128" cy="64" r="52" />
+            <circle cx="128" cy="64" r="38" stroke-dasharray="4 5" />
+          </g>
+          <g fill="#f0c869" fill-opacity="0.24" transform="translate(96, 32)">
+            <circle cx="32" cy="12" r="10" />
+            <circle cx="51" cy="26" r="10" />
+            <circle cx="44" cy="48" r="10" />
+            <circle cx="20" cy="48" r="10" />
+            <circle cx="13" cy="26" r="10" />
+            <circle cx="32" cy="32" r="6" fill="#fff2cc" fill-opacity="0.45" />
+          </g>
+          <g fill="#f0c869" fill-opacity="0.16" transform="translate(36, 108) scale(0.62)">
+            <circle cx="32" cy="12" r="10" />
+            <circle cx="51" cy="26" r="10" />
+            <circle cx="44" cy="48" r="10" />
+            <circle cx="20" cy="48" r="10" />
+            <circle cx="13" cy="26" r="10" />
+          </g>
+        </svg>
+
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="hero-eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Không gian ảnh · Hội Xuân Truyền Thống
+            </span>
+            <h1>Bình chọn tác phẩm <span class="text-gold">F-LensCamp</span></h1>
+            <p class="hero-desc">
+              Mỗi người có <strong>1 lượt Ảnh đơn</strong>, <strong>1 lượt Bộ ảnh</strong> và <strong>1 lượt Yêu thích</strong><span id="v3-switch-note"> — có thể đổi lựa chọn trước khi khóa cổng</span>.
+            </p>
+
+            <!-- Ô tìm kiếm đặt ngay trong banner để vào trang là thấy ngay -->
+            <div class="hero-search-row">
+              <div class="search-field">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" />
+                  <line x1="20" y1="20" x2="16.2" y2="16.2" />
+                </svg>
+                <input
+                  type="search"
+                  id="v3-search-input"
+                  placeholder="Tìm tên tác phẩm, tác giả hoặc mã (VD: FLC01)..."
+                  autocomplete="off"
+                />
+              </div>
+              <span id="v3-hero-cta"></span>
+            </div>
+          </div>
+
+          <div class="hero-stats" aria-label="Thống kê nhanh">
+            <div class="stat-box">
+              <span class="stat-label">Ảnh đơn</span>
+              <strong class="stat-value" id="v3-stat-single">—</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">Bộ ảnh</span>
+              <strong class="stat-value" id="v3-stat-album">—</strong>
+            </div>
+            <div class="stat-box stat-box-gold">
+              <span class="stat-label">Yêu thích</span>
+              <strong class="stat-value" id="v3-stat-fav">—</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thanh hướng dẫn 3 bước mảnh mai, ai vào cũng hiểu ngay -->
+      <section class="steps-strip" aria-label="Hướng dẫn 3 bước">
+        <button type="button" class="step-item" id="v3-step-1" data-step-action="login">
+          <span class="step-badge">1</span>
+          <span class="step-text">
+            <strong>Đăng nhập</strong>
+            <small>Email / MSSV hoặc Tên + SĐT</small>
+          </span>
+        </button>
+        <span class="step-sep" aria-hidden="true">·</span>
+        <button type="button" class="step-item" id="v3-step-2" data-step-action="browse">
+          <span class="step-badge">2</span>
+          <span class="step-text">
+            <strong>Chọn tác phẩm</strong>
+            <small>Lọc hạng mục ngay cạnh logo</small>
+          </span>
+        </button>
+        <span class="step-sep" aria-hidden="true">·</span>
+        <div class="step-item" id="v3-step-3">
+          <span class="step-badge">3</span>
+          <span class="step-text">
+            <strong>Gửi bình chọn</strong>
+            <small>Tự khôi phục khi quay lại</small>
+          </span>
+        </div>
+      </section>
+
+      <!-- Khu vực trưng bày tác phẩm -->
+      <section class="gallery-section" id="v3-gallery-section">
+        <div class="gallery-bar">
+          <div class="gallery-title-group">
+            <h2 id="v3-section-title">Tất cả tác phẩm</h2>
+            <span class="count-chip" id="v3-result-count">0 tác phẩm</span>
+          </div>
+
+          <div class="gallery-tools">
+            <select id="v3-sort-select" aria-label="Sắp xếp tác phẩm">
+              <option value="order">Thứ tự đề cử</option>
+              <option value="votes_desc">Nhiều lượt chọn nhất</option>
+              <option value="title_asc">Tên tác phẩm (A–Z)</option>
+            </select>
+
+            <button type="button" class="btn btn-outline btn-sm" id="v3-only-voted-btn" aria-pressed="false">
+              Đã chọn (<span id="v3-voted-chip">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <div id="v3-locked-banner" class="notice notice-danger hidden" role="alert">
+          Cổng bình chọn đã khóa. Bạn vẫn có thể xem tác phẩm nhưng không thể thay đổi lựa chọn.
+        </div>
+
+        <div id="v3-restore-banner" class="notice notice-info hidden" role="status">
+          <!-- Render động khi đăng nhập hoặc khôi phục dữ liệu -->
+        </div>
+
+        <!-- Vùng thống kê riêng cho tab Yêu thích hoặc tab Bình chọn nhiều nhất -->
+        <div id="v3-tab-summary" class="tab-summary hidden">
+          <!-- Render động bởi js/ui.js -->
+        </div>
+
+        <!-- Lưới tác phẩm / bảng xếp hạng -->
+        <div id="v3-grid" class="gallery-grid" aria-live="polite">
+          <!-- Render động bởi js/ui.js -->
+        </div>
+      </section>
+
+      <!-- Dải mời đăng nhập nhẹ nhàng phía trên footer (gợi ý không chặn người xem) -->
+      <section class="guest-strip" id="v3-guest-strip">
+        <div>
+          <strong>Bạn đã chọn được tác phẩm yêu thích?</strong>
+          <small>Đăng nhập nhanh bằng Email, MSSV hoặc Tên + SĐT để lưu và khôi phục lượt bình chọn bất kỳ lúc nào.</small>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="v3-footer-login-btn">Đăng nhập ngay</button>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer mộc mạc sạch sẽ — KHÔNG có liên kết tới các bản cũ -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>F-LensCamp · Hội Xuân — Cổng bình chọn tác phẩm hình ảnh.</p>
+      <div class="footer-meta">
+        <span class="mode-tag" id="v3-mode-badge">Chế độ: Mock Data</span>
+        <button type="button" class="link-btn" id="v3-reset-btn">Đặt lại dữ liệu mẫu</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal Đăng nhập / Đăng ký -->
+  <div class="modal-backdrop hidden" id="v3-login-modal" role="dialog" aria-modal="true" aria-labelledby="v3-login-title">
+    <div class="modal-box modal-sm">
+      <button type="button" class="modal-close" data-close-modal="v3-login-modal" aria-label="Đóng cửa sổ">&times;</button>
+      <div class="modal-head">
+        <span class="modal-eyebrow">Định danh người bình chọn</span>
+        <h2 id="v3-login-title">Đăng nhập</h2>
+        <p>Nhập <strong>Email / MSSV</strong> hoặc <strong>Họ tên + SĐT</strong>. Dữ liệu bình chọn cũ (nếu có) sẽ được khôi phục nguyên trạng.</p>
+      </div>
+
+      <form id="v3-login-form" novalidate>
+        <div class="field">
+          <label for="v3-login-identifier">Email hoặc MSSV <span class="opt">(hoặc dùng Tên + SĐT bên dưới)</span></label>
+          <input type="text" id="v3-login-identifier" placeholder="VD: SE180001 hoặc minhanh@example.com" maxlength="100" />
+        </div>
+
+        <div class="form-divider"><span>hoặc định danh bằng</span></div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="v3-login-name">Họ và tên <span class="opt">(nếu tạo mới)</span></label>
+            <input type="text" id="v3-login-name" placeholder="VD: Nguyễn Minh Anh" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="v3-login-phone">Số điện thoại</label>
+            <input type="tel" id="v3-login-phone" placeholder="VD: 0901234567" maxlength="20" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="v3-login-unit">Lớp / Đơn vị <span class="opt">(tùy chọn)</span></label>
+          <input type="text" id="v3-login-unit" placeholder="VD: SE18A" maxlength="60" />
+        </div>
+
+        <p id="v3-login-error" class="form-error hidden" role="alert"></p>
+
+        <button type="submit" class="btn btn-primary btn-block" id="v3-login-submit">
+          Tiếp tục &amp; Kiểm tra dữ liệu
+        </button>
+      </form>
+
+      <div class="demo-box" id="v3-demo-box">
+        <span>Tài khoản mẫu để thử khôi phục dữ liệu:</span>
+        <div class="demo-chips">
+          <button type="button" class="demo-chip" data-demo-id="SE180001">MSSV: SE180001</button>
+          <button type="button" class="demo-chip" data-demo-id="hoangnam@example.com">hoangnam@example.com</button>
+          <button type="button" class="demo-chip" data-demo-name="Nguyễn Minh Anh" data-demo-phone="0901234567">SĐT: 0901234567</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Chi tiết tác phẩm -->
+  <div class="modal-backdrop hidden" id="v3-detail-modal" role="dialog" aria-modal="true" aria-labelledby="v3-detail-title">
+    <div class="modal-box modal-lg">
+      <button type="button" class="modal-close" data-close-modal="v3-detail-modal" aria-label="Đóng chi tiết">&times;</button>
+      <div id="v3-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="v3-toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Toàn bộ script độc lập trong thư mục v3/js/ -->
+  <script src="js/config.js"></script>
+  <script src="js/mock-data.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

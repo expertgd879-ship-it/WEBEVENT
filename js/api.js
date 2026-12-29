@@ -1,75 +1,122 @@
 /**
- * Lớp giao tiếp dữ liệu (Data Access Layer).
- * Tách riêng logic mock và logic gọi Google Apps Script để sau này
- * chỉ cần đổi cờ USE_MOCK_DATA trong js/config.js.
+ * Lớp giao tiếp dữ liệu Bản v3.
+ * Tách riêng hoàn toàn:
+ *   - Bình chọn hạng mục: voted_single_id (Ảnh đơn) & voted_album_id (Bộ ảnh) -> vote_count
+ *   - Bình chọn Yêu thích: voted_favorite_id -> favorite_count
+ * Khi nối Google Sheets thật, chỉ cần đổi USE_MOCK_DATA = false trong js/config.js.
  */
 window.ApiService = (function () {
   const config = window.APP_CONFIG;
+  let voteSeq = 0;
 
-  function normalizeUserId(rawId) {
-    return String(rawId || "").trim().toUpperCase();
+  function generateVoteId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "V-" + window.crypto.randomUUID().slice(0, 12);
+    }
+    voteSeq += 1;
+    return "V-" + Date.now() + "-" + voteSeq + "-" + Math.floor(Math.random() * 1000);
   }
 
-  function normalizeEmail(rawEmail) {
-    return String(rawEmail || "").trim().toLowerCase();
+  // Chuẩn hóa dữ liệu tác phẩm từ Mock Data hoặc Google Sheets (hỗ trợ cả album_images chuỗi)
+  function normalizeSubmission(item) {
+    if (!item) return item;
+    const copy = Object.assign({}, item);
+    copy.vote_count = Math.max(0, Number(copy.vote_count) || 0);
+    copy.favorite_count = Math.max(0, Number(copy.favorite_count) || 0);
+    copy.display_order = Number(copy.display_order) || 0;
+
+    if (!Array.isArray(copy.images) || copy.images.length === 0) {
+      const urls = [];
+      if (typeof copy.image_url === "string" && copy.image_url.trim()) {
+        urls.push(copy.image_url.trim());
+      }
+      if (typeof copy.album_images === "string" && copy.album_images.trim()) {
+        copy.album_images
+          .split(/[\n,]+/)
+          .map((u) => u.trim())
+          .filter(Boolean)
+          .forEach((u) => {
+            if (!urls.includes(u)) urls.push(u);
+          });
+      }
+      if (urls.length > 0) {
+        copy.images = urls;
+      }
+    }
+    return copy;
   }
 
-  function normalizePhone(rawPhone) {
-    return String(rawPhone || "").replace(/\D+/g, "");
+  function normalizeVoteResult(result) {
+    if (!result) return result;
+    if (result.entry) result.entry = normalizeSubmission(result.entry);
+    if (result.switchedFromEntry) result.switchedFromEntry = normalizeSubmission(result.switchedFromEntry);
+    return result;
   }
 
-  function looksLikeEmail(value) {
-    return String(value || "").includes("@");
+  function normalizeUserId(raw) {
+    return String(raw || "").trim().toUpperCase();
   }
 
-  // Tìm người dùng khớp theo user_id/MSSV, email hoặc số điện thoại
-  function findExistingUser(users, identifier, phone) {
-    const rawIdentifier = String(identifier || "").trim();
-    const idKey = normalizeUserId(rawIdentifier);
-    const emailKey = looksLikeEmail(rawIdentifier) ? normalizeEmail(rawIdentifier) : "";
-    const phoneKey = normalizePhone(phone);
-
-    return users.find((user) => {
-      if (idKey && normalizeUserId(user.user_id) === idKey) return true;
-      if (emailKey && normalizeEmail(user.email) === emailKey) return true;
-      if (phoneKey && normalizePhone(user.phone) === phoneKey) return true;
-      return false;
-    });
+  function normalizeEmail(raw) {
+    return String(raw || "").trim().toLowerCase();
   }
 
-  function formatUserResponse(user) {
-    const votedIds = Array.isArray(user.voted_ids) ? user.voted_ids.slice() : [];
-    return Object.assign({}, user, {
-      voted_ids: votedIds,
-      remaining_votes: Math.max(0, config.MAX_VOTES_PER_USER - votedIds.length)
-    });
+  function normalizePhone(raw) {
+    return String(raw || "").replace(/\D+/g, "");
   }
 
-  function nowIsoString() {
-    return new Date().toISOString();
+  function looksLikeEmail(val) {
+    return String(val || "").includes("@");
   }
 
-  // Mô phỏng độ trễ nhẹ khi test chế độ mock để dễ kiểm tra luồng bất đồng bộ
   function delay(ms) {
     return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
-  // Khung gọi Google Apps Script (sẽ hoàn thiện chi tiết khi triển khai Code.gs ở Bước 4-5)
+  // Tìm người dùng khớp theo MSSV/user_id, Email hoặc Số điện thoại
+  function findUser(users, identifier, phone) {
+    const rawId = String(identifier || "").trim();
+    const idKey = normalizeUserId(rawId);
+    const emailKey = looksLikeEmail(rawId) ? normalizeEmail(rawId) : "";
+    const phoneKey = normalizePhone(phone);
+
+    return users.find((u) => {
+      if (idKey && normalizeUserId(u.user_id) === idKey) return true;
+      if (emailKey && normalizeEmail(u.email) === emailKey) return true;
+      if (phoneKey && normalizePhone(u.phone) === phoneKey) return true;
+      return false;
+    });
+  }
+
+  function formatUser(user) {
+    return {
+      user_id: user.user_id,
+      full_name: user.full_name,
+      email: user.email || "",
+      phone: user.phone || "",
+      class_or_unit: user.class_or_unit || "",
+      voted_single_id: user.voted_single_id || "",
+      voted_album_id: user.voted_album_id || "",
+      voted_favorite_id: user.voted_favorite_id || "",
+      created_at: user.created_at || "",
+      updated_at: user.updated_at || "",
+      status: user.status || "ACTIVE"
+    };
+  }
+
+  // Hàm gọi Google Apps Script (sẵn sàng cho bước nối Sheet thật)
   async function callGoogleScript(action, payload) {
     if (!config.GOOGLE_SCRIPT_URL) {
       throw new Error("Chưa cấu hình GOOGLE_SCRIPT_URL trong js/config.js.");
     }
-
     const response = await fetch(config.GOOGLE_SCRIPT_URL, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
       body: JSON.stringify({ action, payload: payload || {} })
     });
-
     if (!response.ok) {
-      throw new Error("Không thể kết nối Google Sheets (HTTP " + response.status + ").");
+      throw new Error("Lỗi kết nối Google Sheets (HTTP " + response.status + ").");
     }
-
     const data = await response.json();
     if (!data || data.ok === false) {
       throw new Error((data && data.message) || "Google Apps Script trả về lỗi.");
@@ -77,27 +124,24 @@ window.ApiService = (function () {
     return data;
   }
 
-  // Lấy danh sách bài dự thi đang hiển thị, sắp xếp theo display_order
   async function fetchSubmissions() {
     if (!config.USE_MOCK_DATA) {
       const result = await callGoogleScript("getSubmissions");
-      return result.submissions || [];
+      return (result.submissions || [])
+        .map(normalizeSubmission)
+        .filter((item) => item.is_visible !== false)
+        .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
     }
 
-    await delay(120);
+    await delay(180);
     const db = window.StorageService.getMockDb();
     return db.submissions
+      .map(normalizeSubmission)
       .filter((item) => item.is_visible !== false)
-      .slice()
       .sort((a, b) => (a.display_order || 0) - (b.display_order || 0));
   }
 
-  /**
-   * Đăng nhập hoặc đăng ký người dùng mới.
-   * Hỗ trợ định danh bằng Email / MSSV hoặc cặp Họ tên + SĐT.
-   * - Nếu đã tồn tại trong dữ liệu: trả về nguyên trạng bản ghi cũ để khôi phục.
-   * - Nếu chưa tồn tại: tạo dòng người dùng mới và lưu vào kho dữ liệu.
-   */
+  // Đăng nhập / đăng ký: kiểm tra tồn tại -> khôi phục nguyên trạng cả 3 lựa chọn
   async function loginOrRegisterUser(payload) {
     const rawIdentifier = String(payload.identifier || payload.user_id || "").trim();
     const fullName = String(payload.full_name || "").trim();
@@ -119,49 +163,41 @@ window.ApiService = (function () {
         identifier: rawIdentifier,
         user_id: normalizeUserId(rawIdentifier || ("SDT-" + phone)),
         full_name: fullName,
-        email: email,
-        phone: phone,
+        email,
+        phone,
         class_or_unit: classOrUnit
       });
     }
 
-    await delay(160);
+    await delay(150);
     const db = window.StorageService.getMockDb();
-    const existingUser = findExistingUser(db.users, rawIdentifier, phone);
+    const existing = findUser(db.users, rawIdentifier, phone);
 
-    // Trường hợp 1: Đã có dữ liệu -> khôi phục nguyên trạng
-    if (existingUser) {
-      if (existingUser.status === "LOCKED") {
+    if (existing) {
+      if (existing.status === "LOCKED") {
         throw new Error("Tài khoản này đang tạm khóa bình chọn.");
       }
-
-      return {
-        user: formatUserResponse(existingUser),
-        isNewUser: false,
-        restored: true
-      };
+      return { user: formatUser(existing), isNewUser: false, restored: true };
     }
 
-    // Trường hợp 2: Chưa có dữ liệu -> yêu cầu Họ tên để tạo dòng mới
     if (!fullName) {
       throw new Error("Không tìm thấy dữ liệu cũ. Vui lòng nhập Họ và tên để đăng ký mới.");
     }
 
-    const generatedUserId = rawIdentifier
-      ? looksLikeEmail(rawIdentifier)
-        ? email
-        : normalizeUserId(rawIdentifier)
-      : "SDT-" + phone;
-
-    const now = nowIsoString();
+    const now = new Date().toISOString();
     const newUser = {
-      user_id: generatedUserId,
+      user_id: rawIdentifier
+        ? looksLikeEmail(rawIdentifier)
+          ? email
+          : normalizeUserId(rawIdentifier)
+        : "SDT-" + phone,
       full_name: fullName,
-      email: email,
-      phone: phone,
+      email,
+      phone,
       class_or_unit: classOrUnit,
-      voted_ids: [],
-      remaining_votes: config.MAX_VOTES_PER_USER,
+      voted_single_id: "",
+      voted_album_id: "",
+      voted_favorite_id: "",
       created_at: now,
       updated_at: now,
       status: "ACTIVE"
@@ -169,138 +205,195 @@ window.ApiService = (function () {
 
     db.users.push(newUser);
     window.StorageService.saveMockDb(db);
-
-    return {
-      user: formatUserResponse(newUser),
-      isNewUser: true,
-      restored: false
-    };
+    return { user: formatUser(newUser), isNewUser: true, restored: false };
   }
 
   /**
-   * Ghi nhận lượt bình chọn (VOTE), hủy chọn (UNVOTE) hoặc đổi lựa chọn (SWITCH).
-   * Trong chế độ mock, dữ liệu được cập nhật đồng bộ cho 3 bảng: users, submissions, votes.
+   * Bình chọn / Hủy / Đổi lựa chọn cho hạng mục Ảnh đơn hoặc Bộ ảnh (tách riêng 2 slot).
    */
-  async function submitVote(userId, entryId, action) {
+  async function submitCategoryVote(userId, entryId, action) {
     if (config.VOTING_LOCKED) {
       throw new Error("Cổng bình chọn đã khóa, không thể thay đổi lựa chọn.");
     }
 
-    const normalizedId = normalizeUserId(userId);
-    const voteAction = action === "UNVOTE" ? "UNVOTE" : "VOTE";
-
     if (!config.USE_MOCK_DATA) {
-      return callGoogleScript("submitVote", {
-        user_id: normalizedId,
-        entry_id: entryId,
-        action: voteAction
-      });
+      const result = await callGoogleScript("submitCategoryVote", { user_id: userId, entry_id: entryId, action });
+      return normalizeVoteResult(result);
     }
 
-    await delay(140);
+    await delay(130);
     const db = window.StorageService.getMockDb();
-    const user = findExistingUser(db.users, userId, "");
-    if (!user) {
-      throw new Error("Không tìm thấy tài khoản. Vui lòng đăng nhập lại.");
-    }
-    if (user.status === "LOCKED") {
-      throw new Error("Tài khoản này đang tạm khóa bình chọn.");
-    }
+    const user = findUser(db.users, userId, "");
+    if (!user) throw new Error("Không tìm thấy tài khoản. Vui lòng đăng nhập lại.");
+    if (user.status === "LOCKED") throw new Error("Tài khoản này đang tạm khóa.");
 
     const entry = db.submissions.find((item) => item.entry_id === entryId);
-    if (!entry) {
-      throw new Error("Không tìm thấy bài dự thi này.");
-    }
+    if (!entry) throw new Error("Không tìm thấy tác phẩm.");
 
-    if (!Array.isArray(user.voted_ids)) {
-      user.voted_ids = [];
-    }
-
-    const alreadyVoted = user.voted_ids.includes(entryId);
-    const now = nowIsoString();
+    const isAlbum = entry.category === config.CATEGORY_ALBUM;
+    const slotKey = isAlbum ? "voted_album_id" : "voted_single_id";
+    const currentSlotId = user[slotKey] || "";
+    const now = new Date().toISOString();
     let switchedFromEntry = null;
+    let resultAction = action;
 
-    if (voteAction === "VOTE") {
-      if (alreadyVoted) {
-        return {
-          user: formatUserResponse(user),
-          entry: Object.assign({}, entry),
-          switchedFromEntry: null,
-          action: "NOOP"
-        };
+    if (action === "UNVOTE") {
+      if (!config.ALLOW_UNVOTE) throw new Error("Hiện không cho phép hủy bình chọn.");
+      if (currentSlotId !== entryId) {
+        return { user: formatUser(user), entry: Object.assign({}, entry), switchedFromEntry: null, action: "NOOP" };
       }
-
-      if (user.voted_ids.length >= config.MAX_VOTES_PER_USER) {
-        // Nếu giới hạn 1 lượt và bật ALLOW_SWITCH_VOTE -> tự động đổi lựa chọn sang bài mới
-        if (config.MAX_VOTES_PER_USER === 1 && config.ALLOW_SWITCH_VOTE) {
-          const previousId = user.voted_ids[0];
-          const previousEntry = db.submissions.find((item) => item.entry_id === previousId);
-          if (previousEntry) {
-            previousEntry.vote_count = Math.max(0, (Number(previousEntry.vote_count) || 0) - 1);
-            switchedFromEntry = Object.assign({}, previousEntry);
-            db.votes.push({
-              vote_id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 100),
-              timestamp: now,
-              user_id: user.user_id,
-              full_name: user.full_name,
-              entry_id: previousEntry.entry_id,
-              entry_title: previousEntry.title,
-              action: "UNVOTE"
-            });
-          }
-          user.voted_ids = [entryId];
-          entry.vote_count = Math.max(0, (Number(entry.vote_count) || 0) + 1);
-        } else {
-          throw new Error("Bạn đã dùng hết " + config.MAX_VOTES_PER_USER + " lượt bình chọn.");
-        }
-      } else {
-        user.voted_ids.push(entryId);
-        entry.vote_count = Math.max(0, (Number(entry.vote_count) || 0) + 1);
-      }
-    } else {
-      if (!config.ALLOW_UNVOTE) {
-        throw new Error("Chương trình hiện không cho phép hủy bình chọn.");
-      }
-      if (!alreadyVoted) {
-        return {
-          user: formatUserResponse(user),
-          entry: Object.assign({}, entry),
-          switchedFromEntry: null,
-          action: "NOOP"
-        };
-      }
-
-      user.voted_ids = user.voted_ids.filter((id) => id !== entryId);
+      user[slotKey] = "";
       entry.vote_count = Math.max(0, (Number(entry.vote_count) || 0) - 1);
+      resultAction = "UNVOTE";
+    } else {
+      if (currentSlotId === entryId) {
+        return { user: formatUser(user), entry: Object.assign({}, entry), switchedFromEntry: null, action: "NOOP" };
+      }
+      if (currentSlotId) {
+        if (!config.ALLOW_SWITCH_VOTE) {
+          throw new Error("Bạn đã bình chọn 1 tác phẩm ở hạng mục " + entry.category + ".");
+        }
+        const prevEntry = db.submissions.find((item) => item.entry_id === currentSlotId);
+        if (prevEntry) {
+          prevEntry.vote_count = Math.max(0, (Number(prevEntry.vote_count) || 0) - 1);
+          switchedFromEntry = Object.assign({}, prevEntry);
+          db.votes.push({
+            vote_id: generateVoteId(),
+            timestamp: now,
+            user_id: user.user_id,
+            full_name: user.full_name,
+            entry_id: prevEntry.entry_id,
+            entry_title: prevEntry.title,
+            category: prevEntry.category,
+            vote_type: "CATEGORY",
+            action: "UNVOTE"
+          });
+        }
+        resultAction = "SWITCH";
+      } else {
+        resultAction = "VOTE";
+      }
+
+      user[slotKey] = entryId;
+      entry.vote_count = Math.max(0, (Number(entry.vote_count) || 0) + 1);
     }
 
-    user.remaining_votes = Math.max(0, config.MAX_VOTES_PER_USER - user.voted_ids.length);
     user.updated_at = now;
-
-    // Ghi thêm 1 dòng nhật ký tương ứng tab Votes trong Google Sheets
     db.votes.push({
-      vote_id: "V-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+      vote_id: generateVoteId(),
       timestamp: now,
       user_id: user.user_id,
       full_name: user.full_name,
       entry_id: entry.entry_id,
       entry_title: entry.title,
-      action: voteAction
+      category: entry.category,
+      vote_type: "CATEGORY",
+      action: action === "UNVOTE" ? "UNVOTE" : "VOTE"
     });
 
     window.StorageService.saveMockDb(db);
-
     return {
-      user: formatUserResponse(user),
+      user: formatUser(user),
       entry: Object.assign({}, entry),
-      switchedFromEntry: switchedFromEntry,
-      action: switchedFromEntry ? "SWITCH" : voteAction
+      switchedFromEntry,
+      action: resultAction
+    };
+  }
+
+  /**
+   * Bình chọn / Hủy / Đổi lựa chọn cho mục Yêu thích (tách biệt hoàn toàn với vote Ảnh đơn & Bộ ảnh).
+   */
+  async function submitFavoriteVote(userId, entryId, action) {
+    if (config.VOTING_LOCKED) {
+      throw new Error("Cổng bình chọn đã khóa, không thể thay đổi yêu thích.");
+    }
+
+    if (!config.USE_MOCK_DATA) {
+      const result = await callGoogleScript("submitFavoriteVote", { user_id: userId, entry_id: entryId, action });
+      return normalizeVoteResult(result);
+    }
+
+    await delay(130);
+    const db = window.StorageService.getMockDb();
+    const user = findUser(db.users, userId, "");
+    if (!user) throw new Error("Không tìm thấy tài khoản. Vui lòng đăng nhập lại.");
+    if (user.status === "LOCKED") throw new Error("Tài khoản này đang tạm khóa.");
+
+    const entry = db.submissions.find((item) => item.entry_id === entryId);
+    if (!entry) throw new Error("Không tìm thấy tác phẩm.");
+
+    const currentFavId = user.voted_favorite_id || "";
+    const now = new Date().toISOString();
+    let switchedFromEntry = null;
+    let resultAction = action;
+
+    if (action === "UNFAVORITE") {
+      if (!config.ALLOW_UNVOTE) throw new Error("Hiện không cho phép hủy yêu thích.");
+      if (currentFavId !== entryId) {
+        return { user: formatUser(user), entry: Object.assign({}, entry), switchedFromEntry: null, action: "NOOP" };
+      }
+      user.voted_favorite_id = "";
+      entry.favorite_count = Math.max(0, (Number(entry.favorite_count) || 0) - 1);
+      resultAction = "UNFAVORITE";
+    } else {
+      if (currentFavId === entryId) {
+        return { user: formatUser(user), entry: Object.assign({}, entry), switchedFromEntry: null, action: "NOOP" };
+      }
+      if (currentFavId) {
+        if (!config.ALLOW_SWITCH_VOTE) {
+          throw new Error("Bạn đã chọn 1 tác phẩm Yêu thích.");
+        }
+        const prevEntry = db.submissions.find((item) => item.entry_id === currentFavId);
+        if (prevEntry) {
+          prevEntry.favorite_count = Math.max(0, (Number(prevEntry.favorite_count) || 0) - 1);
+          switchedFromEntry = Object.assign({}, prevEntry);
+          db.votes.push({
+            vote_id: generateVoteId(),
+            timestamp: now,
+            user_id: user.user_id,
+            full_name: user.full_name,
+            entry_id: prevEntry.entry_id,
+            entry_title: prevEntry.title,
+            category: prevEntry.category,
+            vote_type: "FAVORITE",
+            action: "UNFAVORITE"
+          });
+        }
+        resultAction = "SWITCH_FAVORITE";
+      } else {
+        resultAction = "FAVORITE";
+      }
+
+      user.voted_favorite_id = entryId;
+      entry.favorite_count = Math.max(0, (Number(entry.favorite_count) || 0) + 1);
+    }
+
+    user.updated_at = now;
+    db.votes.push({
+      vote_id: generateVoteId(),
+      timestamp: now,
+      user_id: user.user_id,
+      full_name: user.full_name,
+      entry_id: entry.entry_id,
+      entry_title: entry.title,
+      category: entry.category,
+      vote_type: "FAVORITE",
+      action: action === "UNFAVORITE" ? "UNFAVORITE" : "FAVORITE"
+    });
+
+    window.StorageService.saveMockDb(db);
+    return {
+      user: formatUser(user),
+      entry: Object.assign({}, entry),
+      switchedFromEntry,
+      action: resultAction
     };
   }
 
   return {
     fetchSubmissions,
     loginOrRegisterUser,
-    submitVote
+    submitCategoryVote,
+    submitFavoriteVote
   };
 })();

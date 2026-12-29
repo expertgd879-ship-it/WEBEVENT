@@ -1,12 +1,10 @@
 /**
- * Quản lý lưu trữ cục bộ (localStorage).
- * - CURRENT_USER_ID: giữ phiên đăng nhập khi reload trang.
- * - MOCK_DB: mô phỏng "bảng Google Sheets" ngay trên trình duyệt khi USE_MOCK_DATA = true.
+ * Quản lý localStorage riêng cho Bản v3.
+ * Dùng khóa cấu hình trong v3/js/config.js để không xung đột với v1 và v2.
  */
 window.StorageService = (function () {
   const keys = window.APP_CONFIG.STORAGE_KEYS;
 
-  // Sao chép sâu dữ liệu để tránh sửa trực tiếp vào window.MOCK_DATA gốc
   function cloneData(value) {
     return JSON.parse(JSON.stringify(value));
   }
@@ -43,7 +41,7 @@ window.StorageService = (function () {
     try {
       localStorage.setItem(keys.MOCK_DB, JSON.stringify(db));
     } catch (error) {
-      console.warn("Không thể lưu mock DB vào localStorage:", error);
+      console.warn("Không thể lưu mock DB:", error);
     }
   }
 

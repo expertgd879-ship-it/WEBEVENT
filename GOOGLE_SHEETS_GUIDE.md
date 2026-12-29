@@ -1,12 +1,12 @@
-# Ghi chú ngắn: Cách kết nối Google Sheets cho Bản V3
+# Hướng dẫn kết nối Google Sheets cho F-LensCamp · Hội Xuân
 
-Hiện tại bản **V3** đang chạy bằng dữ liệu mẫu (`USE_MOCK_DATA: true` trong `v3/js/config.js`) để bạn duyệt giao diện và luồng bình chọn trước. Khi chốt xong, bạn chỉ cần làm theo 4 bước ngắn gọn dưới đây để nối sang Google Sheets thật.
+Hiện tại web đang chạy bằng dữ liệu mẫu (`USE_MOCK_DATA: true` trong `js/config.js`) để bạn duyệt giao diện và luồng bình chọn trước. Khi chốt xong, bạn chỉ cần làm theo 4 bước ngắn gọn dưới đây để nối sang Google Sheets thật.
 
 ---
 
 ## 1. Cấu trúc 3 tab trong Google Sheets
 
-Tạo 1 file Google Sheets mới gồm đúng 3 tab:
+File Google Sheets gồm đúng 3 tab (có thể tự tạo tự động bằng hàm `setupSheets()` trong `apps-script/Code.gs`):
 
 ### Tab `Users` (Lưu đăng nhập & khôi phục cả 3 lựa chọn)
 | Cột | Header | Ghi chú |
@@ -56,16 +56,12 @@ Tạo 1 file Google Sheets mới gồm đúng 3 tab:
 ## 2. Cách nối Web với Google Sheets (qua Apps Script)
 
 1. Mở file Google Sheets → chọn **Tiện ích mở rộng (Extensions) → Apps Script**.
-2. Dán mã `Code.gs` xử lý 4 action khớp với `v3/js/api.js`:
-   - `getSubmissions`
-   - `loginOrRegister`
-   - `submitCategoryVote`
-   - `submitFavoriteVote`
-   *(Nhớ dùng `LockService.getScriptLock()` khi ghi để tránh trùng dòng lúc nhiều người bấm cùng lúc.)*
+2. Dán toàn bộ nội dung file `apps-script/Code.gs` trong repo vào trình soạn thảo Apps Script, lưu lại, chọn hàm **`setupSheets`** và nhấn **Run** 1 lần để tự động tạo 3 tab (`Users`, `Submissions`, `Votes`) đúng chuẩn header.
+   *(Mã đã tích hợp `LockService.getScriptLock()`, kiểm tra khóa cổng phía server và chuẩn hóa `album_images` cho Bộ ảnh.)*
 3. Nhấn **Triển khai (Deploy) → Tùy chọn triển khai mới → Ứng dụng web (Web app)**:
    - Thực thi dưới tư cách: **Tôi (Me)**
    - Ai có quyền truy cập: **Bất kỳ ai (Anyone)**
-4. Copy **Web App URL** nhận được → mở `v3/js/config.js`:
+4. Copy **Web App URL** nhận được → mở `js/config.js`:
    - Đổi `USE_MOCK_DATA: false`
    - Dán URL vào `GOOGLE_SCRIPT_URL: "https://script.google.com/macros/s/.../exec"`
 

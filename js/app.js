@@ -250,7 +250,62 @@ window.App = (function () {
     const total = Array.isArray(entry.images) ? entry.images.length : 1;
     if (total <= 1) return;
     state.activePhotoIndex = (state.activePhotoIndex + direction + total) % total;
-    window.UI.renderDetailModal(entry, state.currentUser, state.activePhotoIndex, state.expandedAlbum);
+    window.UI.updateCarouselPosition(entry, state.activePhotoIndex);
+  }
+
+  function goToDetailPhoto(index) {
+    const entry = state.submissions.find((item) => item.entry_id === state.activeDetailId);
+    if (!entry) return;
+    const total = Array.isArray(entry.images) ? entry.images.length : 1;
+    if (total <= 1) return;
+    state.activePhotoIndex = Math.max(0, Math.min(index, total - 1));
+    window.UI.updateCarouselPosition(entry, state.activePhotoIndex);
+  }
+
+  // Hỗ trợ vuốt cảm ứng / kéo chuột ngang cho carousel Bộ ảnh
+  function bindCarouselSwipe() {
+    const detailBody = document.getElementById("v3-detail-body");
+    let startX = 0;
+    let deltaX = 0;
+    let dragging = false;
+
+    detailBody.addEventListener("pointerdown", (event) => {
+      const frame = event.target.closest("#v3-carousel-frame.is-album");
+      if (!frame || event.target.closest("button")) return;
+      dragging = true;
+      startX = event.clientX;
+      deltaX = 0;
+      frame.classList.add("is-dragging");
+      const track = document.getElementById("v3-carousel-track");
+      if (track) track.classList.add("is-dragging");
+    });
+
+    window.addEventListener("pointermove", (event) => {
+      if (!dragging) return;
+      deltaX = event.clientX - startX;
+      const track = document.getElementById("v3-carousel-track");
+      if (track) {
+        track.style.transform = "translateX(calc(-" + (state.activePhotoIndex * 100) + "% + " + deltaX + "px))";
+      }
+    });
+
+    function finishDrag() {
+      if (!dragging) return;
+      dragging = false;
+      const frame = document.getElementById("v3-carousel-frame");
+      if (frame) frame.classList.remove("is-dragging");
+
+      if (Math.abs(deltaX) > 45) {
+        stepDetailPhoto(deltaX < 0 ? 1 : -1);
+      } else {
+        const entry = state.submissions.find((item) => item.entry_id === state.activeDetailId);
+        if (entry) window.UI.updateCarouselPosition(entry, state.activePhotoIndex);
+      }
+      deltaX = 0;
+    }
+
+    window.addEventListener("pointerup", finishDrag);
+    window.addEventListener("pointercancel", finishDrag);
   }
 
   function bindEvents() {
@@ -349,6 +404,12 @@ window.App = (function () {
       const photoNav = target.closest("[data-photo-nav]");
       if (photoNav) {
         stepDetailPhoto(photoNav.dataset.photoNav === "prev" ? -1 : 1);
+        return;
+      }
+
+      const dotBtn = target.closest("[data-carousel-dot]");
+      if (dotBtn) {
+        goToDetailPhoto(Number(dotBtn.dataset.carouselDot) || 0);
         return;
       }
 
@@ -468,6 +529,7 @@ window.App = (function () {
 
   document.addEventListener("DOMContentLoaded", () => {
     bindEvents();
+    bindCarouselSwipe();
     init();
   });
 

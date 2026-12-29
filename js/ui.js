@@ -487,18 +487,32 @@ window.UI = (function () {
           )
           .join("") +
         "</div>"
-      : '<div class="viewer-frame">' +
-        renderPhotoMarkup(entry, safeIdx) +
+      : '<div class="viewer-frame' + (isAlbum ? " is-album" : "") + '" id="v3-carousel-frame">' +
+        '<div class="carousel-track" id="v3-carousel-track" style="transform: translateX(-' + (safeIdx * 100) + '%);">' +
+        images
+          .map((_, idx) => '<div class="carousel-slide">' + renderPhotoMarkup(entry, idx) + "</div>")
+          .join("") +
+        "</div>" +
         (isAlbum
           ? '<button type="button" class="viewer-arrow viewer-prev" data-photo-nav="prev" aria-label="Ảnh trước">&lt;</button>' +
             '<button type="button" class="viewer-arrow viewer-next" data-photo-nav="next" aria-label="Ảnh sau">&gt;</button>' +
-            '<span class="viewer-counter">' + (safeIdx + 1) + " / " + images.length + "</span>"
+            '<span class="viewer-counter" id="v3-carousel-counter">' + (safeIdx + 1) + " / " + images.length + "</span>" +
+            '<div class="viewer-dots" id="v3-carousel-dots" aria-label="Chọn ảnh trong bộ">' +
+            images
+              .map(
+                (_, idx) =>
+                  '<button type="button" class="viewer-dot' +
+                  (idx === safeIdx ? " is-active" : "") +
+                  '" data-carousel-dot="' + idx + '" aria-label="Xem ảnh ' + (idx + 1) + '"></button>'
+              )
+              .join("") +
+            "</div>"
           : "") +
         "</div>";
 
     const albumBarHtml = isAlbum
       ? '<div class="album-toolbar">' +
-        '<span class="album-caption">' + escapeHtml(currentPhoto.label || "Ảnh " + (safeIdx + 1)) + "</span>" +
+        '<span class="album-caption" id="v3-album-caption">' + escapeHtml(currentPhoto.label || "Ảnh " + (safeIdx + 1)) + "</span>" +
         '<button type="button" class="btn btn-outline btn-sm" data-toggle-expand="true">' +
         (expandedAlbum ? "Thu gọn khung xem" : "Xem tất cả ảnh (" + images.length + " ảnh)") +
         "</button>" +
@@ -541,6 +555,30 @@ window.UI = (function () {
     openModal("v3-detail-modal");
   }
 
+  // Cập nhật vị trí carousel slider mượt mà không render lại toàn bộ modal
+  function updateCarouselPosition(entry, photoIndex) {
+    const images = getEntryImages(entry);
+    const safeIdx = Math.max(0, Math.min(photoIndex || 0, images.length - 1));
+    const track = document.getElementById("v3-carousel-track");
+    if (track) {
+      track.classList.remove("is-dragging");
+      track.style.transform = "translateX(-" + (safeIdx * 100) + "%)";
+    }
+    const counter = document.getElementById("v3-carousel-counter");
+    if (counter) {
+      counter.textContent = (safeIdx + 1) + " / " + images.length;
+    }
+    const caption = document.getElementById("v3-album-caption");
+    if (caption) {
+      const currentPhoto = images[safeIdx] || {};
+      caption.textContent = currentPhoto.label || "Ảnh " + (safeIdx + 1);
+    }
+    const dots = document.querySelectorAll("#v3-carousel-dots .viewer-dot");
+    dots.forEach((dot, idx) => {
+      dot.classList.toggle("is-active", idx === safeIdx);
+    });
+  }
+
   function setLoginError(message) {
     const el = document.getElementById("v3-login-error");
     el.textContent = message || "";
@@ -569,6 +607,7 @@ window.UI = (function () {
     renderCards,
     renderGalleryHeader,
     renderDetailModal,
+    updateCarouselPosition,
     openModal,
     closeModal,
     setLoginError,

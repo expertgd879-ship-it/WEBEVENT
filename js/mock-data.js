@@ -1,9 +1,8 @@
 /**
- * Dữ liệu mẫu dùng cho chế độ Mock Data (Bước 1).
- * Cấu trúc trường bám sát các cột của 3 tab Google Sheets:
- *   - Submissions: bài dự thi (kèm màu placeholder SVG cơ bản)
- *   - Users: người dùng mẫu đã có sẵn để test luồng Login -> khôi phục nguyên trạng
- *   - Votes: nhật ký các lượt bình chọn tương ứng
+ * Dữ liệu mẫu cho Bản v3 (không còn Video ngắn).
+ * Gồm 4 bài Ảnh đơn và 4 bài Bộ ảnh (mỗi Bộ ảnh có nhiều ảnh placeholder SVG màu).
+ * Số liệu vote_count (bình chọn) và favorite_count (yêu thích) được tách riêng biệt
+ * để 2 tab "Bình chọn nhiều nhất" và "Yêu thích" thống kê độc lập.
  */
 window.MOCK_DATA = {
   submissions: [
@@ -13,10 +12,13 @@ window.MOCK_DATA = {
       author_team: "Nhóm Ống Kính Đỏ",
       category: "Ảnh đơn",
       description:
-        "Khoảnh khắc những tia nắng đầu tiên chiếu qua cành mai và hàng cờ Hội Xuân, ghi lại nhịp khởi đầu rộn ràng của các câu lạc bộ.",
+        "Tia nắng đầu xuân rọi qua tán mai và hàng cờ đỏ, ghi lại khoảnh khắc bình yên trước giờ khai mạc Hội Xuân.",
       image_url: "",
-      placeholder: { bg: "#c0392b", accent: "#f3c65f", label: "Ảnh đơn · Sắc Xuân" },
-      vote_count: 14,
+      images: [
+        { bg: "#9e2a25", accent: "#f0ca6d", label: "Ảnh đơn · Nắng mai" }
+      ],
+      vote_count: 17,
+      favorite_count: 19,
       is_visible: true,
       display_order: 1
     },
@@ -26,64 +28,123 @@ window.MOCK_DATA = {
       author_team: "Trần Gia Huy",
       category: "Bộ ảnh",
       description:
-        "Bộ 5 khung hình kể câu chuyện khu gian hàng ẩm thực và trò chơi dân gian khi hoàng hôn buông xuống, lung linh ánh đèn lồng đỏ.",
+        "Bộ 4 khung hình kể trọn bầu không khí khu gian hàng ẩm thực và trò chơi dân gian khi hoàng hôn buông xuống.",
       image_url: "",
-      placeholder: { bg: "#d4881e", accent: "#fff3cc", label: "Bộ ảnh · Ánh Đèn" },
-      vote_count: 11,
+      images: [
+        { bg: "#b55d19", accent: "#f8dc8c", label: "Ảnh 1 · Toàn cảnh phố đèn" },
+        { bg: "#8c2320", accent: "#f0ca6d", label: "Ảnh 2 · Dãy lồng đèn đỏ" },
+        { bg: "#6c3424", accent: "#f3d6b6", label: "Ảnh 3 · Gian hàng trà xuân" },
+        { bg: "#4a251c", accent: "#f6cf68", label: "Ảnh 4 · Góc phố lên đèn" }
+      ],
+      vote_count: 15,
+      favorite_count: 14,
       is_visible: true,
       display_order: 2
     },
     {
       entry_id: "FLC03",
-      title: "Giai điệu ngày hội",
-      author_team: "CLB Media Nhịp Trẻ",
-      category: "Video ngắn",
+      title: "Nét mực thư pháp",
+      author_team: "Lê Khánh Linh",
+      category: "Ảnh đơn",
       description:
-        "Thước phim 60 giây tua nhanh từ lúc dựng cổng tre, tập văn nghệ đến tiếng reo hò bùng nổ tại sân khấu chính Hội Xuân.",
+        "Cận cảnh bàn tay ông đồ trẻ nắn nót chữ An trên nền giấy đỏ giữa nụ cười rạng rỡ của sinh viên xin chữ đầu năm.",
       image_url: "",
-      placeholder: { bg: "#2e6f5e", accent: "#cde8dd", label: "Video · 60s" },
-      vote_count: 9,
+      images: [
+        { bg: "#5a2822", accent: "#f0ca6d", label: "Ảnh đơn · Thư pháp giấy đỏ" }
+      ],
+      vote_count: 14,
+      favorite_count: 16,
       is_visible: true,
       display_order: 3
     },
     {
       entry_id: "FLC04",
-      title: "Nét mực thư pháp",
-      author_team: "Lê Khánh Linh",
-      category: "Ảnh đơn",
+      title: "Sắc xuân miền Tây giữa sân trường",
+      author_team: "CLB Nhiếp Ảnh Góc Ấm",
+      category: "Bộ ảnh",
       description:
-        "Cận cảnh bàn tay ông đồ trẻ nắn nót chữ An trên giấy đỏ giữa tiếng cười nói của sinh viên xin chữ đầu năm.",
+        "Bộ 5 ảnh tái hiện góc chợ nổi thu nhỏ, xuồng hoa cúc mâm xôi và nón lá mộc mạc mang đậm nét truyền thống Việt.",
       image_url: "",
-      placeholder: { bg: "#355c7d", accent: "#d9e8f5", label: "Ảnh đơn · Cận Cảnh" },
-      vote_count: 16,
+      images: [
+        { bg: "#8f3224", accent: "#f7d47c", label: "Ảnh 1 · Xuồng hoa trước cổng" },
+        { bg: "#a46a1d", accent: "#fff0c4", label: "Ảnh 2 · Chậu cúc mâm xôi" },
+        { bg: "#763826", accent: "#f2c97a", label: "Ảnh 3 · Chiếc nón lá tre" },
+        { bg: "#634124", accent: "#f4dfb8", label: "Ảnh 4 · Gánh hàng quê" },
+        { bg: "#982d26", accent: "#f9df97", label: "Ảnh 5 · Nụ cười ngày hội" }
+      ],
+      vote_count: 22,
+      favorite_count: 13,
       is_visible: true,
       display_order: 4
     },
     {
       entry_id: "FLC05",
-      title: "Nụ cười tình nguyện viên",
-      author_team: "Team Hậu Cần 04",
-      category: "Bộ ảnh",
+      title: "Chiếc nón nghiêng dưới hiên tre",
+      author_team: "Nguyễn Thảo Vy",
+      category: "Ảnh đơn",
       description:
-        "Chuỗi ảnh chân dung mộc mạc tôn vinh những thành viên âm thầm giữ cho khuôn viên Hội Xuân luôn sạch đẹp và ấm áp.",
+        "Khung hình tối giản tôn lên vẻ đẹp mộc mạc của tà áo dài kem dưới bóng nắng xuyên qua mái tre đan.",
       image_url: "",
-      placeholder: { bg: "#8e443d", accent: "#f2d4cf", label: "Bộ ảnh · Chân Dung" },
-      vote_count: 8,
+      images: [
+        { bg: "#7a5330", accent: "#f5dfac", label: "Ảnh đơn · Hiên tre" }
+      ],
+      vote_count: 12,
+      favorite_count: 11,
       is_visible: true,
       display_order: 5
     },
     {
       entry_id: "FLC06",
-      title: "Bánh chưng góc phố",
-      author_team: "Nguyễn Quốc Bảo",
-      category: "Video ngắn",
+      title: "Nụ cười tình nguyện viên",
+      author_team: "Team Hậu Cần 04",
+      category: "Bộ ảnh",
       description:
-        "Góc nhìn gần gũi về buổi gói bánh chưng của các bạn sinh viên xa nhà, kết nối hương vị Tết truyền thống ngay trong sân trường.",
+        "Chuỗi 3 bức chân dung gần gũi về những thành viên âm thầm giữ khuôn viên Hội Xuân gọn gàng và ấm áp.",
       image_url: "",
-      placeholder: { bg: "#6c5b7b", accent: "#eadff2", label: "Video · Hậu Trường" },
-      vote_count: 12,
+      images: [
+        { bg: "#7d2e28", accent: "#f2d6b6", label: "Ảnh 1 · Chuẩn bị buổi sáng" },
+        { bg: "#98650f", accent: "#fbedc4", label: "Ảnh 2 · Treo câu đối đỏ" },
+        { bg: "#5d3a2c", accent: "#f1d7b8", label: "Ảnh 3 · Sau giờ khai mạc" }
+      ],
+      vote_count: 9,
+      favorite_count: 10,
       is_visible: true,
       display_order: 6
+    },
+    {
+      entry_id: "FLC07",
+      title: "Bánh chưng góc phố",
+      author_team: "Nguyễn Quốc Bảo",
+      category: "Ảnh đơn",
+      description:
+        "Ánh lửa hồng bập bùng bên nồi bánh chưng đêm giáp Tết, kết nối những bạn sinh viên xa nhà.",
+      image_url: "",
+      images: [
+        { bg: "#6d291d", accent: "#f3c76b", label: "Ảnh đơn · Bếp lửa đêm" }
+      ],
+      vote_count: 11,
+      favorite_count: 15,
+      is_visible: true,
+      display_order: 7
+    },
+    {
+      entry_id: "FLC08",
+      title: "Trò chơi dân gian đầu năm",
+      author_team: "Đội Ký Ức Trẻ",
+      category: "Bộ ảnh",
+      description:
+        "4 khoảnh khắc sôi nổi tại khu vực ô ăn quan, ném còn và kéo co đầy tiếng cười rộn rã.",
+      image_url: "",
+      images: [
+        { bg: "#9e4422", accent: "#f9dda0", label: "Ảnh 1 · Bàn ô ăn quan" },
+        { bg: "#8a5a19", accent: "#faecc8", label: "Ảnh 2 · Khoảnh khắc ném còn" },
+        { bg: "#7a2320", accent: "#f4cb77", label: "Ảnh 3 · Kéo co chung kết" },
+        { bg: "#563b2a", accent: "#f2dec0", label: "Ảnh 4 · Cổ vũ hết mình" }
+      ],
+      vote_count: 16,
+      favorite_count: 12,
+      is_visible: true,
+      display_order: 8
     }
   ],
 
@@ -94,10 +155,11 @@ window.MOCK_DATA = {
       email: "minhanh@example.com",
       phone: "0901234567",
       class_or_unit: "SE18A",
-      voted_ids: ["FLC01"],
-      remaining_votes: 0,
-      created_at: "2026-12-22T09:15:00+07:00",
-      updated_at: "2026-12-22T09:16:10+07:00",
+      voted_single_id: "FLC01",
+      voted_album_id: "FLC02",
+      voted_favorite_id: "FLC02",
+      created_at: "2026-12-28T09:15:00+07:00",
+      updated_at: "2026-12-28T09:18:00+07:00",
       status: "ACTIVE"
     },
     {
@@ -106,10 +168,11 @@ window.MOCK_DATA = {
       email: "hoangnam@example.com",
       phone: "0912345678",
       class_or_unit: "MKT18B",
-      voted_ids: ["FLC04"],
-      remaining_votes: 0,
-      created_at: "2026-12-22T10:05:00+07:00",
-      updated_at: "2026-12-22T10:06:12+07:00",
+      voted_single_id: "FLC03",
+      voted_album_id: "",
+      voted_favorite_id: "FLC03",
+      created_at: "2026-12-28T10:05:00+07:00",
+      updated_at: "2026-12-28T10:06:12+07:00",
       status: "ACTIVE"
     }
   ],
@@ -117,20 +180,46 @@ window.MOCK_DATA = {
   votes: [
     {
       vote_id: "V-DEMO-01",
-      timestamp: "2026-12-22T09:16:10+07:00",
+      timestamp: "2026-12-28T09:16:00+07:00",
       user_id: "SE180001",
       full_name: "Nguyễn Minh Anh",
       entry_id: "FLC01",
       entry_title: "Nắng sớm sân trường",
+      category: "Ảnh đơn",
+      vote_type: "CATEGORY",
       action: "VOTE"
     },
     {
       vote_id: "V-DEMO-02",
-      timestamp: "2026-12-22T10:06:12+07:00",
+      timestamp: "2026-12-28T09:17:00+07:00",
+      user_id: "SE180001",
+      full_name: "Nguyễn Minh Anh",
+      entry_id: "FLC02",
+      entry_title: "Phố đèn lồng về đêm",
+      category: "Bộ ảnh",
+      vote_type: "CATEGORY",
+      action: "VOTE"
+    },
+    {
+      vote_id: "V-DEMO-03",
+      timestamp: "2026-12-28T09:18:00+07:00",
+      user_id: "SE180001",
+      full_name: "Nguyễn Minh Anh",
+      entry_id: "FLC02",
+      entry_title: "Phố đèn lồng về đêm",
+      category: "Bộ ảnh",
+      vote_type: "FAVORITE",
+      action: "FAVORITE"
+    },
+    {
+      vote_id: "V-DEMO-04",
+      timestamp: "2026-12-28T10:06:12+07:00",
       user_id: "SE180002",
       full_name: "Phạm Hoàng Nam",
-      entry_id: "FLC04",
+      entry_id: "FLC03",
       entry_title: "Nét mực thư pháp",
+      category: "Ảnh đơn",
+      vote_type: "CATEGORY",
       action: "VOTE"
     }
   ]
